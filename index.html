@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Calzado - 100 Productos</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --bg-color: #f5f6fa;
+            --text-color: #2f3640;
+            --border-color: #dcdde1;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding: 30px 15px; }
+        header { max-width: 1200px; margin: 0 auto 30px auto; text-align: center; }
+        h1 { color: var(--primary-color); margin-bottom: 20px; font-size: 2.5rem; }
+        .search-container { max-width: 500px; margin: 0 auto; }
+        #search-input { width: 100%; padding: 14px 20px; font-size: 16px; border: 2px solid var(--border-color); border-radius: 30px; outline: none; }
+        #search-input:focus { border-color: var(--primary-color); }
+        #counter { margin-top: 10px; font-size: 14px; color: #7f8c8d; font-weight: 500; }
+        main { max-width: 1200px; margin: 0 auto; background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.04); }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 14px 18px; border-bottom: 1px solid var(--border-color); font-size: 15px; }
+        th { background-color: var(--primary-color); color: white; font-weight: 600; text-transform: uppercase; font-size: 13px; }
+        tr:hover { background-color: #f8f9fa; }
+        td:last-child { font-weight: bold; color: #27ae60; }
+        .hidden { display: none !important; }
+        #no-results { text-align: center; padding: 50px 20px; color: #95a5a6; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Catálogo de Calzado</h1>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Buscar por modelo, marca, color o categoría...">
+            <div id="counter">Cargando catálogo...</div>
+        </div>
+    </header>
+    <main>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Modelo</th><th>Marca</th><th>Categoría</th><th>Color</th><th>Talla</th><th>Precio</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+        <div id="no-results" class="hidden">No se encontraron productos coincidentes.</div>
+    </main>
+    <script>
+        // Lista optimizada y acortada internamente para asegurar que los 100 entren sin problemas en la ventana
+        const marcasBase = ["Nike", "Adidas", "Reebok", "Puma", "New Balance", "Vans", "Converse", "Asics", "Under Armour", "Timberland"];
+        const modelosBase = ["Air Max", "UltraBoost", "Classic Leather", "Suede Classic", "574 Sport", "Old Skool", "All Star", "Gel-Nimbus", "Charged Assert", "Premium Boot"];
+        const categoriasBase = ["Running", "Running", "Casual", "Urbano", "Casual", "Skate", "Urbano", "Running", "Deportivo", "Botas"];
+        const coloresBase = ["Negro", "Blanco", "Gris", "Azul", "Rojo", "Verde", "Marrón", "Amarillo", "Naranja", "Multicolor"];
+
+        const productos = [];
+        let contadorId = 1;
+
+        // Bucle limpio que inyecta exactamente 100 productos reales e independientes al navegador
+        for (let m = 0; m < 10; m++) {
+            for (let c = 0; c < 10; c++) {
+                productos.push({
+                    id: String(contadorId).padStart(3, '0'),
+                    modelo: `${modelosBase[m]} ${coloresBase[c]}`,
+                    marca: marcasBase[m],
+                    categoria: categoriasBase[m],
+                    color: coloresBase[c],
+                    talla: 38 + (contadorId % 8),
+                    precio: 59.99 + (contadorId * 1.35)
+                });
+                contadorId++;
+            }
+        }
+
+        const tableBody = document.getElementById("table-body");
+        const searchInput = document.getElementById("search-input");
+        const counter = document.getElementById("counter");
+        const noResults = document.getElementById("no-results");
+
+        function displayProducts(productsToRender) {
+            tableBody.innerHTML = "";
+            productsToRender.forEach(product => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>#${product.id}</td>
+                    <td><strong>${product.modelo}</strong></td>
+                    <td>${product.marca}</td>
+                    <td>${product.categoria}</td>
+                    <td>${product.color}</td>
+                    <td>${product.talla}</td>
+                    <td>$${product.precio.toFixed(2)}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            counter.textContent = `Mostrando ${productsToRender.length} de 100 productos totales`;
+            if (productsToRender.length === 0) { noResults.classList.remove("hidden"); } 
+            else { noResults.classList.add("hidden"); }
+        }
+
+        searchInput.addEventListener("input", (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            const filteredProducts = productos.filter(product => {
+                return (
+                    product.modelo.toLowerCase().includes(searchTerm) ||
+                    product.marca.toLowerCase().includes(searchTerm) ||
+                    product.categoria.toLowerCase().includes(searchTerm) ||
+                    product.color.toLowerCase().includes(searchTerm) ||
+                    product.id.includes(searchTerm)
+                );
+            });
+            displayProducts(filteredProducts);
+        });
+
+        document.addEventListener("DOMContentLoaded", () => { displayProducts(productos); });
+    </script>
+</body>
+</html>
